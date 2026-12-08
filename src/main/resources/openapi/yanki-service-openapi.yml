@@ -1,0 +1,142 @@
+openapi: 3.0.3
+info:
+  title: Yanki Wallet Service API
+  description: Mobile wallet registration and phone-based transfers.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8087/api/v1
+tags:
+  - name: wallets
+  - name: catalogs
+paths:
+  /wallets:
+    post:
+      tags: [wallets]
+      operationId: registerWallet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WalletRequest'
+      responses:
+        '201':
+          description: Wallet registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WalletResponse'
+  /wallets/phone/{phone}:
+    get:
+      tags: [wallets]
+      operationId: getWalletByPhone
+      parameters:
+        - name: phone
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        '200':
+          description: Wallet found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WalletResponse'
+  /wallets/{id}/associate-card:
+    patch:
+      tags: [wallets]
+      operationId: associateDebitCard
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DebitCardAssociationRequest'
+      responses:
+        '200':
+          description: Debit card associated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WalletResponse'
+  /wallets/transfers:
+    post:
+      tags: [wallets]
+      operationId: transfer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferRequest'
+      responses:
+        '200':
+          description: Transfer registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferResponse'
+  /catalogs/document-types:
+    get:
+      tags: [catalogs]
+      operationId: getDocumentTypes
+      responses:
+        '200':
+          description: Cached document types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+components:
+  schemas:
+    WalletRequest:
+      type: object
+      required: [documentType, documentNumber, phone, imei, email]
+      properties:
+        documentType: {type: string, enum: [DNI, CEX, PASSPORT]}
+        documentNumber: {type: string}
+        phone: {type: string}
+        imei: {type: string}
+        email: {type: string, format: email}
+        debitCardId: {type: string}
+    DebitCardAssociationRequest:
+      type: object
+      required: [debitCardId, primaryAccountId]
+      properties:
+        debitCardId: {type: string}
+        primaryAccountId: {type: string}
+    TransferRequest:
+      type: object
+      required: [sourcePhone, targetPhone, amount]
+      properties:
+        sourcePhone: {type: string}
+        targetPhone: {type: string}
+        amount: {type: number, format: double, minimum: 0.01}
+    WalletResponse:
+      type: object
+      properties:
+        id: {type: string}
+        documentType: {type: string}
+        documentNumber: {type: string}
+        phone: {type: string}
+        imei: {type: string}
+        email: {type: string}
+        balance: {type: number, format: double}
+        debitCardId: {type: string}
+        primaryAccountId: {type: string}
+        status: {type: string}
+    TransferResponse:
+      type: object
+      properties:
+        id: {type: string}
+        sourcePhone: {type: string}
+        targetPhone: {type: string}
+        amount: {type: number, format: double}
+        occurredAt: {type: string, format: date-time}

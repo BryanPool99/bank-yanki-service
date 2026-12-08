@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: yanki-service
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  data:
+    mongodb:
+      uri: ${MONGODB_YANKI_URI:mongodb://localhost:27017/db_yanki?replicaSet=rs0&directConnection=true}
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  cache:
+    type: ${CACHE_TYPE:redis}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: yanki-service
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.bank.*
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+server:
+  port: ${YANKI_SERVER_PORT:8087}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+bank:
+  security:
+    jwt:
+      issuer: bank-auth-service
+      secret: ${JWT_SECRET:c2VjcmV0LWtleS1mb3ItYmFuay1hdXRoLXNlcnZpY2UtMzJieXRlcw==}
+  kafka:
+    topics:
+      yanki-transfer: ${KAFKA_TOPIC_YANKI_TRANSFER:bank.yanki.transfer}
