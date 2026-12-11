@@ -16,9 +16,7 @@ spring:
     consumer:
       group-id: yanki-service
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
-      properties:
-        spring.json.trusted.packages: com.bank.*
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
@@ -41,3 +39,5 @@ bank:
   kafka:
     topics:
       yanki-transfer: ${KAFKA_TOPIC_YANKI_TRANSFER:bank.yanki.transfer}
+      wallet-funds: ${KAFKA_TOPIC_WALLET_FUNDS:bank.yanki.wallet-funds}
+      wallet-funds-result: ${KAFKA_TOPIC_WALLET_FUNDS_RESULT:bank.yanki.wallet-funds-result}
