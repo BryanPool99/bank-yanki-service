@@ -1,8 +1,10 @@
 openapi: 3.0.3
 info:
   title: Yanki Wallet Service API
-  description: Mobile wallet registration and phone-based transfers.
-  version: 1.0.0
+  description: >-
+    Mobile wallet registration, phone-based transfers, and load/withdraw movements
+    backed by the wallet's primary account through Kafka.
+  version: 1.1.0
 servers:
   - url: http://localhost:8087/api/v1
 tags:
@@ -81,6 +83,66 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TransferResponse'
+  /wallets/{id}/funds/load:
+    post:
+      tags: [wallets]
+      operationId: loadWalletFunds
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WalletFundsRequest'
+      responses:
+        '202':
+          description: Account debit requested; poll the operation resource for its result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WalletOperationResponse'
+  /wallets/{id}/funds/withdraw:
+    post:
+      tags: [wallets]
+      operationId: withdrawWalletFunds
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WalletFundsRequest'
+      responses:
+        '202':
+          description: Account credit requested; poll the operation resource for its result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WalletOperationResponse'
+  /wallets/operations/{requestId}:
+    get:
+      tags: [wallets]
+      operationId: getWalletOperation
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        '200':
+          description: Current wallet funds operation state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WalletOperationResponse'
   /catalogs/document-types:
     get:
       tags: [catalogs]
@@ -116,6 +178,9 @@ components:
       type: object
       required: [sourcePhone, targetPhone, amount]
       properties:
+        requestId:
+          type: string
+          description: Optional idempotency key. A repeated key returns the original transfer.
         sourcePhone: {type: string}
         targetPhone: {type: string}
         amount: {type: number, format: double, minimum: 0.01}
@@ -139,4 +204,23 @@ components:
         sourcePhone: {type: string}
         targetPhone: {type: string}
         amount: {type: number, format: double}
+        occurredAt: {type: string, format: date-time}
+    WalletFundsRequest:
+      type: object
+      required: [amount]
+      properties:
+        requestId:
+          type: string
+          description: Optional idempotency key. A repeated key returns the original operation.
+        amount: {type: number, format: double, minimum: 0.01}
+    WalletOperationResponse:
+      type: object
+      properties:
+        requestId: {type: string}
+        walletId: {type: string}
+        accountId: {type: string}
+        operation: {type: string, enum: [LOAD, WITHDRAW]}
+        amount: {type: number, format: double}
+        status: {type: string, enum: [PENDING, APPROVED, REJECTED]}
+        reason: {type: string}
         occurredAt: {type: string, format: date-time}
