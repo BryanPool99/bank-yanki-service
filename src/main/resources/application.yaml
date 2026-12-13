@@ -4,7 +4,7 @@ spring:
   config:
     import: optional:configserver:${CONFIG_SERVER_URL:http://127.0.0.1:8888}
   mongodb:
-    uri: ${MONGODB_YANKI_URI:mongodb://127.0.0.1:27017/db_yanki?replicaSet=rs0}
+    uri: ${MONGODB_YANKI_URI:mongodb://127.0.0.1:27018/db_yanki?replicaSet=rs0}
   data:
     redis:
       host: ${REDIS_HOST:127.0.0.1}
