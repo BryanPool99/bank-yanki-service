@@ -2,17 +2,17 @@ spring:
   application:
     name: yanki-service
   config:
-    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+    import: optional:configserver:${CONFIG_SERVER_URL:http://127.0.0.1:8888}
   mongodb:
-    uri: ${MONGODB_YANKI_URI:mongodb://localhost:27017/db_yanki?replicaSet=rs0}
+    uri: ${MONGODB_YANKI_URI:mongodb://127.0.0.1:27017/db_yanki?replicaSet=rs0}
   data:
     redis:
-      host: ${REDIS_HOST:localhost}
+      host: ${REDIS_HOST:127.0.0.1}
       port: ${REDIS_PORT:6379}
   cache:
     type: ${CACHE_TYPE:redis}
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:9092}
     consumer:
       group-id: yanki-service
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
@@ -27,7 +27,7 @@ server:
 eureka:
   client:
     service-url:
-      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+      defaultZone: ${EUREKA_SERVER_URL:http://127.0.0.1:8761/eureka/}
   instance:
     prefer-ip-address: true
 
